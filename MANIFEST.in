@@ -1,0 +1,12 @@
+include pyrtklib5/win_paths.h
+include pyrtklib5/server_fields.h pyrtklib5/server_fields.cmake
+include LICENSE readme.md gen_rtk.py
+include pyrtklib5/bias_init.c pyrtklib5/CMakeLists.txt pyrtklib5/cbind.h pyrtklib5/rtk_sources.txt pyrtklib5/pyrtklib5.cpp
+include pyrtklib5/pyrtklib5.pyi pyrtklib5/__init__.pyi pyrtklib5/py.typed
+recursive-include pyrtklib5/pybind11 *
+recursive-include third_party/RTKLIB/src *.c *.h
+global-exclude *.pyd *.so *.dylib *.dll *.obj *.o *.pyc __pycache__
+prune build
+prune dist
+prune tests
+prune example
