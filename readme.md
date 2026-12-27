@@ -4,6 +4,8 @@
 
 ### v0.3.0 — RTKLIB demo5 v2.5.1 Submodule, Zero-Copy NumPy & Memory-Safe `CArray`
 
+**`v0.3.0` is a major architectural upgrade** that completely rebuilds `pyrtklib5` around **strict memory safety** and a **brand-new zero-copy NumPy-native interface**. Earlier versions exposed raw C pointer wrappers (`Arr1D*` / `Arr2D*` and `.ptr`) without bounds or lifetime protection, where out-of-range indexing, C `realloc`, or `freeobs` / `freenav` could easily trigger segmentation faults, use-after-free, or memory leaks. Starting in `v0.3.0`, numeric fields and buffers work directly as zero-copy `numpy.ndarray` views (including vectorized struct column views such as `obs.data.P` and `obs.data.SNR`), struct arrays use bounds-checked `CArray` containers backed by AddressSanitizer-verified reference-counted buffer leases, and functions accept structs, slices, `pyrtklib5.zeros(...)`, and `bytearray` directly **without `.ptr`**. **New code should adopt the modern NumPy + `zeros()` interface**; the old `Arr1D*` / `Arr2D*` constructors, `.ptr` accessors, and 2-tuple `nav.cbias[sat-1, 1..2]` indexing are **retained solely for backward compatibility**.
+
 1. **Upgraded upstream RTKLIB to [`rtklibexplorer/RTKLIB` `v2.5.1`](https://github.com/rtklibexplorer/RTKLIB/releases/tag/v2.5.1)** as an unmodified Git submodule, with fully automated AST-based binding generation (`gen_rtk.py`) and complete PEP 561 `.pyi` type stubs (`py.typed`).
 2. **Zero-copy NumPy buffers & C/F matrix support**:
    - Fixed-size and dynamic struct numeric arrays (`sol.rr`, `obsd.P`, `obsd.SNR`, `nav.cbias`, `rtk.x`, column-major `rtk.P`, etc.) are exposed directly as zero-copy `numpy.ndarray` views.
