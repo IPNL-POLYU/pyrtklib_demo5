@@ -2,6 +2,21 @@
 
 ## News
 
+### v0.3.0 — RTKLIB demo5 v2.5.1 Submodule, Zero-Copy NumPy & Memory-Safe `CArray`
+
+1. **Upgraded upstream RTKLIB to [`rtklibexplorer/RTKLIB` `v2.5.1`](https://github.com/rtklibexplorer/RTKLIB/releases/tag/v2.5.1)** as an unmodified Git submodule, with fully automated AST-based binding generation (`gen_rtk.py`) and complete PEP 561 `.pyi` type stubs (`py.typed`).
+2. **Zero-copy NumPy buffers & C/F matrix support**:
+   - Fixed-size and dynamic struct numeric arrays (`sol.rr`, `obsd.P`, `obsd.SNR`, `nav.cbias`, `rtk.x`, column-major `rtk.P`, etc.) are exposed directly as zero-copy `numpy.ndarray` views.
+   - Struct arrays support zero-copy strided column views (e.g., `obs.data.P`, `obs.data.SNR`, `solbuf.data.rr`) for vectorized batch reads and in-place edits.
+   - Linear algebra and matrix routines (`matmul`, `matinv`, `matcpy`, `lsq`, `solve`, `filter`, `lambda_`, etc.) accept both C-contiguous and Fortran-contiguous 2D NumPy arrays.
+3. **Bounds-checked, memory-safe `CArray` (`Arr1D*` / `Arr2D*`)**:
+   - Unified per-buffer reference-counted lifetime leases (`BufferLease`), deep `.copy()` support on data structs, copy-on-realloc promotion for Python-borrowed buffers, and safe resource teardown on `stream_t` / `rtksvr_t` / `strsvr_t` / `strconv_t`.
+   - `prcopt_default` and `solopt_default` return fresh copies on every access so modifying options never pollutes global defaults.
+4. **Full backward compatibility with [TASGNSS](https://github.com/PolyU-TASLAB/TASGNSS) & [TDL-GNSS](https://github.com/ebhrz/TDL-GNSS)**:
+   - Unified factory `pyrtklib5.zeros(T, shape)` alongside legacy `Arr1D*` / `Arr2D*` constructors and optional `.ptr`.
+   - `code2bias` lookup table is initialized automatically at module import, and `nav.cbias` supports both native 3D indexing `(MAXSAT, NFREQ, MAX_CODE_BIASES)` and legacy 2-tuple P1-C1 / P2-C2 indexing `nav.cbias[sat-1, 1..2]`.
+   - Prebuilt wheels for **Python 3.8–3.13** across Linux (`x86_64`), macOS (`arm64` & `x86_64`), and Windows (`amd64`).
+
 ### 2025.10.02
 We roughly adapt our binding to [rtklib_demo5 2.5.0 EX](https://github.com/rtklibexplorer/RTKLIB). But it's not fully tested. Please kindly report issue when you have trouble. And we have a more pythonic frontend called [TASGNSS](https://github.com/PolyU-TASLAB/TASGNSS). Feel free to have try. 
 
@@ -83,14 +98,14 @@ We would greatly appreciate it if you could cite our work:
 
 The release packages now are built with github actions. And windows support is testing. They are available on linux, macos, and windows now. If you find any bug, please submit issues.
 
-| Python | Linux(After 2010) | Macos Sonoma(M1) | Macos Ventura(Intel)| Windows |
+| Python | Linux (`manylinux_x86_64`) | macOS Apple Silicon (`arm64`) | macOS Intel (`x86_64`) | Windows (`amd64`) |
 | :----: | :----: | :----: | :----: | :----: |
-| 3.6 | &#x274C; | &#x274C; | &#x274C; |  &#x2705; |
-| 3.7 | &#x2705; | &#x274C; | &#x274C; |  &#x2705; |
-| 3.8 | &#x2705; | &#x2705; | &#x2705; |  &#x2705; |
-| 3.9 | &#x2705; | &#x2705; | &#x2705; |  &#x2705; |
+| 3.8 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.9 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.10 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.11 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.12 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.13 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 
 
 ### 2024.07.08 v0.2.6 Bug fix
@@ -164,9 +179,9 @@ This is a Python binding for [RTKLIB](https://github.com/rtklibexplorer/RTKLIB) 
 
 If you want to use the tool based on original RTKLIB version, please refer to [pyrtklib](https://github.com/IPNL-POLYU/pyrtklib)
 
-If you want to use the rtklib deeply, please refer to the [point position example](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example_pntpos.py).
+If you want to use the rtklib deeply, please refer to the [point position example](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example/example_pntpos.py).
 
-If you just need the result, please refer to the [post position example](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example_postpos.py).
+If you just need the result, please refer to the [post position example](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example/example_postpos.py).
 
 <table>
 <tr sytle="font-size:10px">
@@ -192,32 +207,41 @@ pip install pyrtklib5
 The package relies on both system version and python version. The release packages are built with github actions. They are available on linux, macos, and windows now.
 
 
-| Python | Linux(After 2010) | Macos Sonoma(M1) | Macos Ventura(Intel)| Windows |
+| Python | Linux (`manylinux_x86_64`) | macOS Apple Silicon (`arm64`) | macOS Intel (`x86_64`) | Windows (`amd64`) |
 | :----: | :----: | :----: | :----: | :----: |
-| 3.6 | &#x274C; | &#x274C; | &#x274C; |  &#x2705; |
-| 3.7 | &#x2705; | &#x274C; | &#x274C; |  &#x2705; |
-| 3.8 | &#x2705; | &#x2705; | &#x2705; |  &#x2705; |
-| 3.9 | &#x2705; | &#x2705; | &#x2705; |  &#x2705; |
+| 3.8 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.9 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.10 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.11 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.12 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.13 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 
-### Manually Install
-Installation of pyrtklib is very easy, just clone the code and install it.
 
-0. Dependencies
+### NumPy and RTKLIB 0.3.0
 
-   ~~We don't provide pre-compiled package so far, thus, this library will be compiled in time. (Looking forward one day it can be directly installed by pip!)~~ It requires several dependencies, including gcc and cmake. If you are using on a MacOS, please first install gcc by brew and ~~set the compiler path~~, because RTKLIB used GNU C features, which is hard to solve in clang. MSVC is not tested.
-1. Clone from github
+Numeric views share memory with the underlying struct. Use native-endian,
+writable contiguous output buffers. Matrix routines such as `matmul` and
+`lsq` accept C- and Fortran-order 2D matrices. Fortran-order arrays avoid a
+layout conversion. Flat buffers retain RTKLIB's column-major convention.
+Use a nonempty epoch of at most `MAXOBS` observations per receiver and
+supply required outputs, including `lsq`'s covariance matrix.
+
+The native demo5 code biases are a writable three-dimensional NumPy view.
+Use `nav.cbias[sat-1, frequency, :]` for a row or `np.asarray(nav.cbias)`
+for ordinary NumPy indexing. For compatibility with older TASGNSS releases,
+two integer indices `[sat-1, 1]` and `[sat-1, 2]` access the scalar P1-C1
+and P2-C2 corrections. New code should use `code2bias` for a specific signal.
+
+### Build from source
+
+Use Python 3.8 or newer, CMake 3.15 or newer, and C99 and C++17 compilers.
+The RTKLIB source is a pinned Git submodule. For an existing checkout, run
+`git submodule update --init --recursive` before building.
 
 ```shell
-git clone git@github.com:IPNL-POLYU/pyrtklib_demo5.git
-```
-
-2. Install
-
-```shell
+git clone --recurse-submodules https://github.com/IPNL-POLYU/pyrtklib_demo5.git
 cd pyrtklib_demo5
-python3 setup.py install
+python -m pip install .
 ```
 
 Then you can use this lib by importing it.
@@ -226,82 +250,48 @@ Then you can use this lib by importing it.
 from pyrtklib5 import *
 ```
 
-## Key Feature
+## Key Feature & Usage (`v0.3.0`)
 
-The aim for this binding is to make a interface of RTKLIB, without changing any code in RTKLIB. However the biggest obstucle is that RTKLIB enoumously uses function side effect. For example, the reading function ***readrnx***, you should pass the *obs*, *nav*, *sta* as input parameters, and the process result will be directly written to *obs*, *nav*, and *sta*. Thus, these functions only receive the pointer and it requires the Python interface contains the original pointer. Unfortunately, the STL container can't satisfy this requirement because STL container will copy the data. If Python receives a STL container, it's not the original version of the data.
+RTKLIB relies heavily on in-place pointer side effects (for example, `readrnx(file, rcv, opt, obs, nav, sta)` and `pntpos(obs, n, nav, opt, sol, azel, ssat, msg)` mutate their output structs and numeric buffers directly). Starting in `v0.3.0`, `pyrtklib5` combines **zero-copy NumPy buffers** with **bounds-checked `CArray` struct containers** without modifying upstream RTKLIB source code:
 
-Thus, we implement ***Arr1D*** and ***Arr2D*** to handle the array and can also be used as the pointer. **Arr1D** has a structure like this:
+1. **Zero-copy NumPy arrays & strided struct column views**:
+   ```python
+   import numpy as np
+   import pyrtklib5 as prl
 
-```C
-template<class T>
-struct Arr1D<T>{
-    T* src;
-    int len;
-}
-```
+   obs = prl.obs_t()
+   nav = prl.nav_t()
+   sta = prl.sta_t()
+   prl.readrnx("example/data/F9P_211203_061807.obs", 1, "", obs, nav, sta)
+   prl.readrnx("example/data/BRDC00IGS_R_20213370000_01D_MN.rnx", 1, "", obs, nav, sta)
+   prl.sortobs(obs)
+   prl.uniqnav(nav)
 
-If you want to create it in Python, just use "Arr1D"+"ctype", for example, if you want a *char* type array, then, it should be:
+   # Direct zero-copy strided NumPy views across all observations (obs.n, NFREQ+NEXOBS)
+   pseudoranges = obs.data.P
+   snr_dbhz = obs.data.SNR
+   ```
 
-```python
-myarr = Arr1Dchar(3)
-```
+2. **Point positioning without manual `.ptr` boilerplate (legacy `Arr1D*` / `.ptr` still supported)**:
+   ```python
+   opt = prl.prcopt_default          # returns a fresh isolated copy
+   opt.navsys = prl.SYS_ALL
 
-The constructor parameter is the length. In the above example, the length is 5. You can directly to modify the data:
+   m = 10                            # first epoch observation count
+   sol = prl.sol_t()
+   azel = np.zeros((m, 2), dtype=np.float64)
+   ssat = prl.zeros(prl.ssat_t, prl.MAXSAT)
+   msg = prl.Arr1Dchar(128)
 
-```
-myarr[0]='a'
-myarr[1]='b'
-myarr[2]='c'
-```
+   ok = prl.pntpos(obs.data[:m], m, nav, opt, sol, azel, ssat, msg)
+   print("status:", ok, "ECEF:", sol.rr[:3], "msg:", str(msg))
+   ```
 
-And you can also use the slides:
+3. **Safe bounds checking & lifetime management**:
+   - All `Arr1D<Struct>` / `Arr2D<Struct>` views (`obs.data`, `nav.eph`, `rtk.ssat`, slices `obs.data[i:j]`, and iterators) check bounds (`IndexError` on out-of-range indices, negative indexing supported) and pin underlying C buffers automatically across `realloc` or `freeobs`/`freenav`.
+   - Writable `char*` output arguments (such as `pntpos` `msg` or `satno2id` `id`) accept `Arr1Dchar(n)` / `bytearray`; read-only `const char*` inputs accept standard Python `str`.
 
-```python
-yourarr=myarr[0:2]
-```
-
-So far, the Arr1D and Arr2D don't have the ability to print itself, if you use
-
-```python
-print(myarr)
-```
-
-you'll get:
-
-```
-<pyrtklib.Arr1Dchar object at 0x7fe3799a6ef0>
-```
-
-So, if you want to see the content, you can change it to a list by:
-
-```python
-list(myarr)
-```
-
-Then the result will be:
-
-```python
-['a','b','c']
-```
-
-`<span style="color:red;font-size:20px">`**Warning:** Be really carefull to use Arr1D and Arr2D, because it doesn't have a bounary check. In some cases, it's a pure pointer and doesn't know how long itself is. So be careful to set the index, or the segmentation fault will occur.
-
-## Usage
-
-This binding provides all the functions and data structures in rtklib. The structures in rtklib is used as a class in Python. For example, if you want a obs_t, then you can use it by:
-
-```python
-obs = obs_t()
-```
-
-And the data in obs can be accessed by:
-
-```python
-obs.data[0]
-```
-
-Notice that obs.data is a Arr1Dobsd_t class. In other words, this is an array of obsd_t.
-For more detail, you can see in the example.py.
+For complete examples, see [`example/example_pntpos.py`](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example/example_pntpos.py) and [`example/example_postpos.py`](https://github.com/IPNL-POLYU/pyrtklib_demo5/blob/master/example/example_postpos.py).
 
 ## Citation
 
