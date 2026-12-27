@@ -31,6 +31,8 @@ foreach(_line IN LISTS RTK_SRC_LINES)
     endif()
 endforeach()
 
+include(server_fields.cmake)
+
 # Compile preceph.c once through the adapter so Python-created nav_t values
 # use the same signal lookup as ephemerides loaded via readdcb().
 list(REMOVE_ITEM RTK_SRCS "${RTKLIB_SRC_DIR}/preceph.c")

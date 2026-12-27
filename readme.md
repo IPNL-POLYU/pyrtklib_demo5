@@ -228,6 +228,13 @@ layout conversion. Flat buffers retain RTKLIB's column-major convention.
 Use a nonempty epoch of at most `MAXOBS` observations per receiver and
 supply required outputs, including `lsq`'s covariance matrix.
 
+`rtk.P` and `rtk.Pa` are Fortran-order 2D covariance views (`rtk.P[i, j]`,
+`rtk.P[i, :]`, or `np.asarray(rtk.P)`); single-integer/1D slice indexing
+(`rtk.P[k]`) and `.ptr` are retained for legacy flat column-major access.
+Running stream and RTK servers expose thread-safe read-only byte/config
+snapshots (`strsvr.buff`, `strsvr.pbuf`, `strsvr.conv`, `rtksvr.buff`,
+`rtksvr.pbuf`, `rtksvr.sbuf`), and `gis.data` returns detached layer lists.
+
 The native demo5 code biases are a writable three-dimensional NumPy view.
 Use `nav.cbias[sat-1, frequency, :]` for a row or `np.asarray(nav.cbias)`
 for ordinary NumPy indexing. For compatibility with older TASGNSS releases,

@@ -3,7 +3,7 @@ try:
 except ImportError:  # legacy layout fallback
     from .Release import pyrtklib5 as _ext
 
-from ._compat import COMPAT_ARRAY_CLASSES, RtkNDArray, code_bias_property, make_zeros_factory
+from ._compat import COMPAT_ARRAY_CLASSES, RtkNDArray, install_pointer_compat, code_bias_property, make_zeros_factory
 
 _DYNAMIC_DEFAULTS = {
     "prcopt_default": "_get_prcopt_default",
@@ -23,6 +23,7 @@ for _name, _cls in COMPAT_ARRAY_CLASSES.items():
     globals()[_name] = _cls
     __all__.append(_name)
 
+install_pointer_compat(_ext)
 zeros = make_zeros_factory(_ext)
 if not getattr(_ext.nav_t, "_has_legacy_bias_columns", False):
     _ext.nav_t.cbias = code_bias_property(_ext.nav_t.cbias)
