@@ -20,7 +20,7 @@
 5. **Full backward compatibility with [TASGNSS](https://github.com/PolyU-TASLAB/TASGNSS) & [TDL-GNSS](https://github.com/ebhrz/TDL-GNSS)**:
    - Unified factory `pyrtklib5.zeros(T, shape)` alongside legacy `Arr1D*` / `Arr2D*` constructors and optional `.ptr`.
    - `code2bias` lookup table is initialized automatically at module import, and `nav.cbias` supports both native 3D indexing `(MAXSAT, NFREQ, MAX_CODE_BIASES)` and legacy 2-tuple P1-C1 / P2-C2 indexing `nav.cbias[sat-1, 1..2]`.
-   - Prebuilt wheels for **Python 3.8–3.13** across Linux (`x86_64`), macOS (`arm64` & `x86_64`), and Windows (`amd64`).
+   - Prebuilt wheels for **Python 3.8–3.14** across Linux (`x86_64`), macOS (`arm64` & `x86_64`), and Windows (`amd64`), powered by `pybind11 v3.0.4`.
 
 ### 2025.10.02
 We roughly adapt our binding to [rtklib_demo5 2.5.0 EX](https://github.com/rtklibexplorer/RTKLIB). But it's not fully tested. Please kindly report issue when you have trouble. And we have a more pythonic frontend called [TASGNSS](https://github.com/PolyU-TASLAB/TASGNSS). Feel free to have try. 
@@ -220,6 +220,7 @@ The package relies on both system version and python version. The release packag
 | 3.11 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.12 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 | 3.13 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
+| 3.14 | &#x2705; | &#x2705; | &#x2705; | &#x2705; |
 
 
 ### NumPy and RTKLIB 0.3.0
